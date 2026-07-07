@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>JolGsm 에이전트 연동 테스트</title>
+<style>
+  body { font-family: sans-serif; padding: 40px; }
+  button { font-size: 18px; padding: 12px 24px; margin-right: 12px; cursor: pointer; }
+  #log { margin-top: 20px; white-space: pre-wrap; font-family: monospace; background: #f2f2f2; padding: 12px; }
+</style>
+</head>
+<body>
+  <h1>JolGsm 웹 차단 에이전트 테스트</h1>
+  <button onclick="callAgent('start')">공부 시작</button>
+  <button onclick="callAgent('stop')">공부 종료</button>
+  <div id="log"></div>
+
+<script>
+async function callAgent(action) {
+  const log = document.getElementById('log');
+  log.textContent += `[${new Date().toLocaleTimeString()}] /${action} 호출 중...\n`;
+  try {
+    const res = await fetch(`http://127.0.0.1:39281/${action}`, { method: 'POST' });
+    const text = await res.text();
+    log.textContent += `  -> 응답: ${text}\n`;
+  } catch (err) {
+    log.textContent += `  -> 에러: ${err} (에이전트가 실행 중인지 확인하세요)\n`;
+  }
+}
+</script>
+</body>
+</html>
