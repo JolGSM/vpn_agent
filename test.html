@@ -4,29 +4,79 @@
 <meta charset="UTF-8">
 <title>JolGsm 에이전트 연동 테스트</title>
 <style>
-  body { font-family: sans-serif; padding: 40px; }
-  button { font-size: 18px; padding: 12px 24px; margin-right: 12px; cursor: pointer; }
-  #log { margin-top: 20px; white-space: pre-wrap; font-family: monospace; background: #f2f2f2; padding: 12px; }
+  body { font-family: sans-serif; padding: 40px; max-width: 760px; }
+  input { width: 100%; padding: 10px; font-family: monospace; box-sizing: border-box; }
+  button { font-size: 16px; padding: 10px 20px; margin-right: 8px; cursor: pointer; }
+  button:disabled { opacity: .5; cursor: default; }
+  #log { margin-top: 20px; white-space: pre-wrap; font-family: monospace;
+         background: #f2f2f2; padding: 12px; min-height: 140px; }
+  .note { color: #666; font-size: 14px; line-height: 1.6; }
 </style>
 </head>
 <body>
   <h1>JolGsm 웹 차단 에이전트 테스트</h1>
-  <button onclick="callAgent('start')">공부 시작</button>
-  <button onclick="callAgent('stop')">공부 종료</button>
+
+  <p class="note">
+    에이전트는 <code>http://127.0.0.1:39281</code> 에서 동작하며 관리자 권한이 필요합니다.<br>
+    이 페이지는 허용된 Origin에서만 호출됩니다. 기본 허용 목록은
+    <code>localhost:3000</code>, <code>localhost:5173</code> 입니다
+    (<code>JOLGSM_ALLOWED_ORIGINS</code> 로 변경).<br>
+    <strong>file:// 로 열면 Origin이 <code>null</code> 이라 차단됩니다.</strong>
+    <code>npx serve -l 3000</code> 등으로 띄워서 테스트하세요.
+  </p>
+
+  <p>
+    <label for="token">로그인 후 받은 JWT 액세스 토큰</label>
+    <input id="token" placeholder="eyJhbGciOi..." autocomplete="off">
+  </p>
+
+  <p>
+    <button id="btn-start">공부 시작 (차단 켜기)</button>
+    <button id="btn-stop">공부 종료 (차단 끄기)</button>
+    <button id="btn-status">상태 확인</button>
+  </p>
+
   <div id="log"></div>
 
 <script>
-async function callAgent(action) {
-  const log = document.getElementById('log');
-  log.textContent += `[${new Date().toLocaleTimeString()}] /${action} 호출 중...\n`;
+const AGENT = 'http://127.0.0.1:39281';
+const logEl = document.getElementById('log');
+const tokenEl = document.getElementById('token');
+
+function log(msg) {
+  logEl.textContent += `[${new Date().toLocaleTimeString()}] ${msg}\n`;
+}
+
+async function callAgent(path, { method = 'POST', withToken = true } = {}) {
+  const token = tokenEl.value.trim();
+  if (withToken && !token) {
+    log('토큰을 먼저 입력하세요.');
+    return;
+  }
+
+  log(`${method} ${path} 호출 중...`);
   try {
-    const res = await fetch(`http://127.0.0.1:39281/${action}`, { method: 'POST' });
-    const text = await res.text();
-    log.textContent += `  -> 응답: ${text}\n`;
+    const res = await fetch(`${AGENT}${path}`, {
+      method,
+      headers: method === 'POST' ? { 'Content-Type': 'application/json' } : undefined,
+      body: method === 'POST' ? JSON.stringify({ token }) : undefined,
+    });
+
+    const body = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      log(`  -> 실패 (${res.status}): ${body.message || '(본문 없음)'}`);
+      return;
+    }
+    log(`  -> 성공: 차단=${body.blocking}, 차단항목=${body.rule_count ?? 0}개`);
   } catch (err) {
-    log.textContent += `  -> 에러: ${err} (에이전트가 실행 중인지 확인하세요)\n`;
+    log(`  -> 에러: ${err} (에이전트 실행 여부와 Origin 허용 목록을 확인하세요)`);
   }
 }
+
+document.getElementById('btn-start').onclick = () => callAgent('/start');
+document.getElementById('btn-stop').onclick = () => callAgent('/stop');
+document.getElementById('btn-status').onclick =
+  () => callAgent('/status', { method: 'GET', withToken: false });
 </script>
 </body>
 </html>
