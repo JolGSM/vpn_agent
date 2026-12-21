@@ -1,4 +1,20 @@
-# JolGsm 웹 차단 에이전트
+<div align="center">
+
+# 🛡️ JolGSM · 웹 차단 에이전트
+
+**공부 세션 동안 방해되는 사이트를 막아주는 Windows 트레이 에이전트**
+
+![Go](https://img.shields.io/badge/Go-00ADD8?style=for-the-badge&logo=go&logoColor=white)
+![Windows](https://img.shields.io/badge/Windows_10+-0078D6?style=for-the-badge&logo=windows&logoColor=white)
+![DNS](https://img.shields.io/badge/Local_DNS-NXDOMAIN-6E40C9?style=for-the-badge)
+
+[🚀 대시보드 바로가기](https://jolgsm.https.gsmsv.site/dashboard) · [🏠 JolGSM 조직](https://github.com/JolGSM) · [🎨 Front-end](https://github.com/JolGSM/front_end) · [⚙️ Back-end](https://github.com/JolGSM/back_end)
+
+</div>
+
+---
+
+> 👉 세션 시작은 **[jolgsm.https.gsmsv.site/dashboard](https://jolgsm.https.gsmsv.site/dashboard)** 의 웹 앱에서 합니다. 웹 앱이 이 에이전트의 로컬 API를 호출해 차단을 시작하고 해제해요.
 
 공부 세션 동안 지정한 사이트를 차단하는 Windows 트레이 에이전트.
 로컬 DNS 서버를 띄우고 시스템 DNS를 거기로 돌려, 차단 목록에 있는 도메인에
