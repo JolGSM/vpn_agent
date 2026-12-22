@@ -7,6 +7,7 @@ import (
 	"net/http/httptest"
 	"strings"
 	"testing"
+	"time"
 )
 
 func makeToken(t *testing.T, payload string) string {
@@ -105,5 +106,15 @@ func TestStartRequiresToken(t *testing.T) {
 	}
 	if body.Success {
 		t.Error("token 없는 요청이 성공하면 안 됨")
+	}
+}
+
+func TestHeartbeatExpired(t *testing.T) {
+	now := time.Now()
+	if heartbeatExpired(now, now.Add(-heartbeatTimeout+time.Second)) {
+		t.Fatal("허용 시간 안에는 만료되면 안 된다")
+	}
+	if !heartbeatExpired(now, now.Add(-heartbeatTimeout-time.Second)) {
+		t.Fatal("허용 시간이 지나면 만료여야 한다")
 	}
 }
