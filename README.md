@@ -31,7 +31,7 @@ powershell -ExecutionPolicy Bypass -File build.ps1
 
 | 변수 | 기본값 | 설명 |
 |---|---|---|
-| `JOLGSM_BACKEND_URL` | `http://localhost:8000` | 게이트웨이 주소 |
+| `JOLGSM_BACKEND_URL` | `https://jolgsm.https.gsmsv.site/backend` | 게이트웨이 주소 |
 | `JOLGSM_UPSTREAM_DNS` | `1.1.1.1:53,8.8.8.8:53,9.9.9.9:53` | 업스트림 DNS (앞에서부터 폴백) |
 | `JOLGSM_ALLOWED_ORIGINS` | `http://localhost:3000` 외 | 로컬 API 호출 허용 Origin |
 | `JOLGSM_ADAPTERS` | (자동 탐지) | 어댑터 수동 지정 |

@@ -43,6 +43,10 @@ func withGuard(method string, handler http.HandlerFunc) http.HandlerFunc {
 			w.Header().Set("Access-Control-Allow-Headers", "Content-Type")
 			w.Header().Set("Access-Control-Allow-Methods", method+", OPTIONS")
 			w.Header().Set("Vary", "Origin")
+			// HTTPS 사이트에서 로컬(127.0.0.1)로 보내는 요청은 Chrome 의 Private Network Access 사전 요청을 거친다
+			if r.Header.Get("Access-Control-Request-Private-Network") == "true" {
+				w.Header().Set("Access-Control-Allow-Private-Network", "true")
+			}
 		}
 
 		if r.Method == http.MethodOptions {
