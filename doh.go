@@ -1,6 +1,7 @@
 package main
 
 import (
+	"strings"
 	"log"
 
 	"golang.org/x/sys/windows/registry"
@@ -104,14 +105,19 @@ func restoreDoHPolicies(backups []policyBackup) {
 		}
 		k.Close()
 
-		// 우리가 만든 키이고 비었으면 지운다
-		if b.KeyCreated {
+		// 우리가 만든 키이고 비었으면 지운다. 단 Chrome/Edge 정책 키는 남겨 둔다:
+		// 브라우저가 이 키를 감시하고 있어서, 키를 지우면 해제 변경을 못 알아챌 수 있다.
+		if b.KeyCreated && !isBrowserPolicyKey(b.Path) {
 			_ = registry.DeleteKey(registry.LOCAL_MACHINE, b.Path)
 		}
 	}
 	if len(backups) > 0 {
 		log.Printf("DoH 정책 원복 완료 (%d개 항목)", len(backups))
 	}
+}
+
+func isBrowserPolicyKey(path string) bool {
+	return strings.Contains(path, `Policies\Google\Chrome`) || strings.Contains(path, `Policies\Microsoft\Edge`)
 }
 
 // openOrCreateKey 는 키를 열고, 기존에 있던 키인지 여부를 함께 반환한다.

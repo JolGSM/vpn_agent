@@ -122,6 +122,7 @@ func stopBlockingLocked() {
 	restoreDNS(current.Adapters)
 	restoreDoHPolicies(current.URLBackups)
 	restoreDoHPolicies(current.DoHBackups)
+	refreshBrowserPolicies()
 	flushDNSCache()
 	clearState()
 

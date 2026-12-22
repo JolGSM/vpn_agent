@@ -37,4 +37,14 @@ func syncURLBlocklistLocked() {
 	if err := saveState(current); err != nil {
 		log.Printf("경고: 상태 저장 실패: %v", err)
 	}
+	refreshBrowserPolicies()
+}
+
+// refreshBrowserPolicies 는 브라우저가 정책 변경을 바로 읽도록 그룹 정책 갱신을 알린다(백그라운드).
+func refreshBrowserPolicies() {
+	go func() {
+		if _, err := runCmd("gpupdate", "/target:computer", "/force"); err != nil {
+			log.Printf("gpupdate 실패(무시): %v", err)
+		}
+	}()
 }
