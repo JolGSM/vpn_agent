@@ -18,6 +18,11 @@ const (
 	// 차단 중 주기적으로 규칙을 다시 받아오는 간격
 	ruleRefreshInterval = 2 * time.Minute
 
+	// 웹 화면이 보내는 신호(/start 재호출)가 이 시간 동안 없으면 차단을 스스로 푼다.
+	// 탭을 닫거나 브라우저가 죽어서 해제 요청이 안 와도 차단이 영구히 남지 않게 하는 안전장치.
+	heartbeatTimeout       = 3 * time.Minute
+	heartbeatCheckInterval = 30 * time.Second
+
 	backendTimeout = 5 * time.Second
 	dnsTimeout     = 3 * time.Second
 )
