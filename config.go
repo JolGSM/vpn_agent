@@ -24,7 +24,7 @@ const (
 
 var (
 	// 게이트웨이 경유 (block-service 직접 호출에서 전환)
-	backendBaseURL = envOr("JOLGSM_BACKEND_URL", "http://localhost:8000")
+	backendBaseURL = envOr("JOLGSM_BACKEND_URL", "https://jolgsm.https.gsmsv.site/backend")
 
 	// 업스트림 DNS: 앞에서부터 순서대로 시도한다
 	upstreamDNS = envList("JOLGSM_UPSTREAM_DNS", []string{
@@ -35,6 +35,7 @@ var (
 	allowedOrigins = envList("JOLGSM_ALLOWED_ORIGINS", []string{
 		"http://localhost:3000", "http://127.0.0.1:3000",
 		"http://localhost:5173", "http://127.0.0.1:5173",
+		"https://jolgsm.https.gsmsv.site",
 	})
 
 	// 어댑터 수동 지정 (비우면 자동 탐지)
