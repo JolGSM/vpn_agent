@@ -14,6 +14,7 @@ type agentState struct {
 	Blocking   bool           `json:"blocking"`
 	Adapters   []adapter      `json:"adapters"`
 	DoHBackups []policyBackup `json:"doh_backups"`
+	URLBackups []policyBackup `json:"url_backups"`
 	UserID     int            `json:"user_id"`
 }
 
@@ -63,6 +64,7 @@ func recoverFromCrash() {
 
 	log.Printf("비정상 종료 감지: 이전 차단 상태를 원복합니다 (어댑터 %d개)", len(s.Adapters))
 	restoreDNS(s.Adapters)
+	restoreDoHPolicies(s.URLBackups)
 	restoreDoHPolicies(s.DoHBackups)
 	flushDNSCache()
 	clearState()

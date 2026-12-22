@@ -1,6 +1,7 @@
 package main
 
 import (
+	"sort"
 	"net/url"
 	"strings"
 	"sync"
@@ -12,6 +13,9 @@ var (
 	blockList   = map[string]bool{}
 
 	blockingEnabled atomic.Bool
+
+	// 사용자가 등록한 (통합된) 도메인. 브라우저 URL 차단 정책에 쓴다.
+	userDomains []string
 )
 
 // Firefox 카나리 도메인: 이 도메인에 NXDOMAIN을 주면 Firefox가 DoH를 스스로 끈다.
@@ -101,6 +105,11 @@ func setBlockList(patterns []string) int {
 		}
 	}
 	userCount := len(next)
+	domains := make([]string, 0, userCount)
+	for d := range next {
+		domains = append(domains, strings.TrimSuffix(d, "."))
+	}
+	sort.Strings(domains)
 
 	// DoH 부트스트랩 호스트를 항상 함께 막는다
 	for _, h := range dohBootstrapHosts {
@@ -109,6 +118,7 @@ func setBlockList(patterns []string) int {
 
 	blockListMu.Lock()
 	blockList = next
+	userDomains = domains
 	blockListMu.Unlock()
 
 	return userCount
@@ -146,4 +156,10 @@ func blockListSize() int {
 	blockListMu.RLock()
 	defer blockListMu.RUnlock()
 	return len(blockList)
+}
+
+func currentUserDomains() []string {
+	blockListMu.RLock()
+	defer blockListMu.RUnlock()
+	return append([]string(nil), userDomains...)
 }

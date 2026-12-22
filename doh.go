@@ -35,14 +35,18 @@ type policyBackup struct {
 }
 
 func applyDoHPolicies() []policyBackup {
-	backups := make([]policyBackup, 0, len(dohPolicies))
+	return applyPolicies(dohPolicies, "DoH")
+}
 
-	for _, p := range dohPolicies {
+func applyPolicies(list []policyEntry, label string) []policyBackup {
+	backups := make([]policyBackup, 0, len(list))
+
+	for _, p := range list {
 		b := policyBackup{Path: p.Path, Name: p.Name, Kind: p.Kind}
 
 		k, openedExisting, err := openOrCreateKey(p.Path)
 		if err != nil {
-			log.Printf("경고: DoH 정책 키 열기 실패 (%s): %v", p.Path, err)
+			log.Printf("경고: %s 정책 키 열기 실패 (%s): %v", label, p.Path, err)
 			continue
 		}
 		b.KeyCreated = !openedExisting
@@ -53,7 +57,7 @@ func applyDoHPolicies() []policyBackup {
 				b.Existed, b.PrevString = true, v
 			}
 			if err := k.SetStringValue(p.Name, p.Value); err != nil {
-				log.Printf("경고: DoH 정책 적용 실패 (%s\\%s): %v", p.Path, p.Name, err)
+				log.Printf("경고: %s 정책 적용 실패 (%s\\%s): %v", label, p.Path, p.Name, err)
 				k.Close()
 				continue
 			}
@@ -62,7 +66,7 @@ func applyDoHPolicies() []policyBackup {
 				b.Existed, b.PrevDWord = true, uint32(v)
 			}
 			if err := k.SetDWordValue(p.Name, p.DWord); err != nil {
-				log.Printf("경고: DoH 정책 적용 실패 (%s\\%s): %v", p.Path, p.Name, err)
+				log.Printf("경고: %s 정책 적용 실패 (%s\\%s): %v", label, p.Path, p.Name, err)
 				k.Close()
 				continue
 			}
@@ -72,7 +76,7 @@ func applyDoHPolicies() []policyBackup {
 	}
 
 	if len(backups) > 0 {
-		log.Printf("DoH 정책 적용 완료 (%d개 항목)", len(backups))
+		log.Printf("%s 정책 적용 완료 (%d개 항목)", label, len(backups))
 	}
 	return backups
 }

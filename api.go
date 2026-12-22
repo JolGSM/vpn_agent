@@ -122,6 +122,7 @@ func handleStop(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	log.Printf("웹에서 차단 해제 요청 (origin=%s, referer=%s)", r.Header.Get("Origin"), r.Header.Get("Referer"))
 	stopBlocking()
 	writeJSON(w, http.StatusOK, apiResponse{Success: true, Message: "stopped", Blocking: false})
 }

@@ -47,6 +47,7 @@ func startBlocking(token string) error {
 			return err
 		}
 		count := setBlockList(domains)
+		syncURLBlocklistLocked()
 		touchHeartbeat()
 		notifyStateChange(true, count)
 		return nil
@@ -93,6 +94,7 @@ func startBlocking(token string) error {
 	ruleCount := setBlockList(domains)
 	blockingEnabled.Store(true)
 	current = st
+	syncURLBlocklistLocked()
 	flushDNSCache()
 	touchHeartbeat()
 	startRuleRefresh(token)
@@ -118,6 +120,7 @@ func stopBlockingLocked() {
 	blockingEnabled.Store(false)
 
 	restoreDNS(current.Adapters)
+	restoreDoHPolicies(current.URLBackups)
 	restoreDoHPolicies(current.DoHBackups)
 	flushDNSCache()
 	clearState()
@@ -164,6 +167,11 @@ func startRuleRefresh(token string) {
 					continue
 				}
 				count := setBlockList(domains)
+				controlMu.Lock()
+				if blockingEnabled.Load() {
+					syncURLBlocklistLocked()
+				}
+				controlMu.Unlock()
 				log.Printf("규칙 갱신 완료 (사용자 규칙 %d개)", count)
 				notifyStateChange(true, count)
 			}
