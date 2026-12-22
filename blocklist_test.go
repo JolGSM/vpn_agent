@@ -13,7 +13,7 @@ func TestNormalizeDomain(t *testing.T) {
 		{"  youtube.com  ", "youtube.com.", true},
 		{"youtube.com.", "youtube.com.", true},
 		{"https://youtube.com/", "youtube.com.", true},
-		{"https://www.youtube.com/watch?v=abc#t=1", "www.youtube.com.", true},
+		{"https://www.youtube.com/watch?v=abc#t=1", "youtube.com.", true},
 		{"http://youtube.com:8080/path", "youtube.com.", true},
 		{"*.youtube.com", "youtube.com.", true},
 		{"youtube.com:443", "youtube.com.", true},
@@ -47,6 +47,7 @@ func TestShouldBlockMatchesSubdomains(t *testing.T) {
 		"YOUTUBE.COM.",
 		"youtube.com", // 끝 점이 없어도 매칭돼야 한다
 		"www.instagram.com.",
+		"instagram.com.", // www. 는 자동으로 떼어내므로 상위 도메인도 차단
 	}
 	for _, d := range blocked {
 		if !shouldBlock(d) {
@@ -58,7 +59,6 @@ func TestShouldBlockMatchesSubdomains(t *testing.T) {
 		"google.com.",
 		"notyoutube.com.", // 접미사만 비슷한 도메인은 통과해야 한다
 		"youtube.com.evil.com.",
-		"instagram.com.", // www.instagram.com 만 등록했으므로 상위는 통과
 	}
 	for _, d := range allowed {
 		if shouldBlock(d) {
@@ -106,6 +106,19 @@ func TestSplitServers(t *testing.T) {
 	for i := range want {
 		if got[i] != want[i] {
 			t.Errorf("splitServers[%d] = %q, want %q", i, got[i], want[i])
+		}
+	}
+}
+
+func TestSetBlockListConsolidates(t *testing.T) {
+	t.Cleanup(func() { setBlockList(nil) })
+	n := setBlockList([]string{"www.youtube.com", "youtube.com", "m.youtube.com", "https://www.instagram.com/"})
+	if n != 2 {
+		t.Fatalf("규칙 수 = %d, 2 기대", n)
+	}
+	for _, name := range []string{"youtube.com.", "www.youtube.com.", "m.youtube.com.", "instagram.com."} {
+		if !shouldBlock(name) {
+			t.Errorf("%s 가 차단되어야 함", name)
 		}
 	}
 }

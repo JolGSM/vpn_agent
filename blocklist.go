@@ -67,6 +67,10 @@ func normalizeDomain(pattern string) (string, bool) {
 	}
 
 	s = strings.Trim(s, ".")
+	// www. 는 떼어낸다: www.youtube.com 만 넣어도 youtube.com 전체(m. 등 포함)를 막는다
+	if strings.HasPrefix(s, "www.") && strings.Contains(s[4:], ".") {
+		s = s[4:]
+	}
 	if s == "" || !strings.Contains(s, ".") {
 		// 점이 없는 값(localhost, 오타)은 차단 대상으로 보지 않는다
 		return "", false
@@ -80,6 +84,20 @@ func setBlockList(patterns []string) int {
 	for _, p := range patterns {
 		if d, ok := normalizeDomain(p); ok {
 			next[d] = true
+		}
+	}
+	// 상위 도메인이 이미 있으면 하위 도메인 규칙은 중복이므로 합친다
+	for d := range next {
+		for rest := d; ; {
+			i := strings.Index(rest, ".")
+			if i < 0 || i+1 >= len(rest) {
+				break
+			}
+			rest = rest[i+1:]
+			if rest != "." && next[rest] {
+				delete(next, d)
+				break
+			}
 		}
 	}
 	userCount := len(next)
